@@ -790,7 +790,7 @@
             stats.max_hp = Number(health[1]);
             stats.mood = $statStrip.find('.qr-stat-mood span').text();
             stats.hunger = $statStrip.find('.qr-stat-hunger span').text();
-            stats.intelligence = statLines[7] || "#INT";
+            stats.intelligence = statLines[7].replace('E G', 'E<br>G') || "#INT";
 
             stats.petpet_name = petpet?.petpetName;
             stats.petpet_species = petpet?.petpetSpecies;
