@@ -1,4 +1,6 @@
-# Pet Sidebar Module
+# This is a fork! [The original](https://github.com/friendly-trenchcoat/Pet-Sidebar-Module) readme follows:
+
+## Pet Sidebar Module
 Total revamp of the pet sidebar module.     
 Display or hide any number of pets, including optionally those from other accounts.   
 
