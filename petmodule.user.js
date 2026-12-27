@@ -11,6 +11,7 @@
 // @exclude        https://*.neopets.com/gallery/*
 // @exclude        https://*.neopets.com/~*
 // @exclude        https://www.neopets.com/donations.phtml*
+// @exclude        https://www.neopets.com/petlookup.phtml*
 // @icon           https://www.google.com/s2/favicons?sz=64&domain=neopets.com
 // @grant          none
 // ==/UserScript==
@@ -253,6 +254,132 @@
         }
     }
 
+    function getPetColorText(color) {
+        const colorTable = {
+            "8-Bit": "#000000",
+            "25th Anniversary": "#00B6E8",
+            "Agueena": "#1880BB",
+            "Alien": "#83E659",
+            "Apple": "#6BCE39",
+            "Asparagus": "#708D29",
+            "Aubergine": "#8C529C",
+            "Avocado": "#637339",
+            "Baby": "#BCEBF1",
+            "Banana": "#FFE135",
+            "Birthday": "#FF69B4",
+            "Biscuit": "#BC9863",
+            "Blue": "#5F87FF",
+            "Blueberry": "#3128BD",
+            "Brown": "#A56931",
+            "Burlap": "#00FF00",
+            "Camouflage": "#005B4E",
+            "Candy": "#FF00FF",
+            "Carrot": "#FF6633",
+            "Checkered": "#666666",
+            "Chocolate": "#694A34",
+            "Chokato": "#8CA5E7",
+            "Christmas": "#C63E3E",
+            "Clay": "#C66633",
+            "Cloud": "#9D9DF4",
+            "Coconut": "#9C7300",
+            "Custard": "#FDEC77",
+            "Darigan": "#4A2563",
+            "Desert": "#D3A347",
+            "Dimensional": "#000000",
+            "Disco": "#FF63CE",
+            "Durian": "#A09F29",
+            "Elderlyboy": "#ADA96E",
+            "Elderlygirl": "#ADA96E",
+            "Electric": "#00D9D9",
+            "Eventide": "#206088",
+            "Faerie": "#A575E6",
+            "Fire": "#BA0707",
+            "Garlic": "#ACAC6F",
+            "Ghost": "#68B4BB",
+            "Glowing": "#00FF00",
+            "Gold": "#EFCE08",
+            "Gooseberry": "#A6C126",
+            "Grape": "#7D314F",
+            "Green": "#4BA332",
+            "Grey": "#858585",
+            "Halloween": "#FF9900",
+            "Ice": "#78DDE9",
+            "Invisible": "#D3F4F8",
+            "Island": "#E8CB66",
+            "Jelly": "#BBFF2D",
+            "Juppie Swirl": "#0000FF",
+            "Lemon": "#FFFF00",
+            "Lime": "#5FE04B",
+            "Magma": "#CE5601",
+            "Mallow": "#FA0A0C",
+            "Maractite": "#0E9CAA",
+            "Maraquan": "#2DB3B3",
+            "Marble": "#666666",
+            "Mosaic": "#00FF00",
+            "Msp": "#2DB3B3",
+            "Mutant": "#808D32",
+            "Oil Paint": "#00FF00",
+            "Onion": "#000000",
+            "Orange": "#FB843E",
+            "Origami": "#00FF00",
+            "Pastel": "#E0B0FF",
+            "Pea": "#36C422",
+            "Peach": "#FFC2AC",
+            "Pear": "#FFEF31",
+            "Pepper": "#AF0000",
+            "Pineapple": "#EDD429",
+            "Pink": "#F33F9A",
+            "Pirate": "#7697A0",
+            "Plum": "#846CAC",
+            "Plushie": "#5A9ECE",
+            "Polka Dot": "#81BEF7",
+            "Potato": "#EFEAB5",
+            "Purple": "#714482",
+            "Quigukiboy": "#000000",
+            "Quigukigirl": "#000000",
+            "Rainbow": "#000000",
+            "Red": "#FF2222",
+            "Relic": "#737869",
+            "Robot": "#878FA3",
+            "Royalboy": "#000000",
+            "Royalgirl": "#000000",
+            "Shadow": "#242424",
+            "Silver": "#A2A2A2",
+            "Sketch": "#A0D1FF",
+            "Skunk": "#000000",
+            "Snot": "#B5DD16",
+            "Snow": "#D8E7FE",
+            "Speckled": "#5FC030",
+            "Split": "#8C5AFF",
+            "Sponge": "#000000",
+            "Spotted": "#F1BF2B",
+            "Sroom": "#BA2F13",
+            "Starry": "#527BFF",
+            "Stealthy": "#153E7E",
+            "Steampunk": "#FF0000",
+            "Strawberry": "#FE0000",
+            "Striped": "#C6DEFF",
+            "Swamp Gas": "#4A612B",
+            "Thornberry": "#F73863",
+            "Tomato": "#E90101",
+            "Toy": "#00FF00",
+            "Transparent": "#000000",
+            "Tyrannian": "#CBA212",
+            "Ummagine": "#610B4B",
+            "Usukiboy": "#000000",
+            "Usukigirl": "#000000",
+            "Valentine": "#FFC0CB",
+            "Void": "#270484",
+            "Water": "#1F858E",
+            "White": "#000000",
+            "Woodland": "#73442A",
+            "Wraith": "#A65994",
+            "Yellow": "#FFFE47",
+            "Zombie": "#879489"
+        };
+        return colorTable[color] ?? "#000000";
+    };
+
     // BUILDER FUNCTIONS
     function buildModule() {
         // psm_debug('Build module');
@@ -436,7 +563,7 @@
                             </tr>
                             ${stats.color ? `<tr>
                                 <td align="right">Color:</td>
-                                <td align="left"><b>${stats.color}</b></td>
+                                <td align="left"><b style="color: ${getPetColorText(stats.color)}">${stats.color}</b></td>
                             </tr>` : ''}
                             ${DATA.showGender && stats.gender ? `<tr>
                                 <td align="right">Gender:</td>
