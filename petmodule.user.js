@@ -8,6 +8,7 @@
 // @exclude        https://*.neopets.com/index.phtml
 // @exclude        https://*.neopets.com/login/*
 // @exclude        https://*.neopets.com/guilds/*
+// @exclude        https://*.neopets.com/gallery/*
 // @exclude        https://*.neopets.com/~*
 // @exclude        https://www.neopets.com/donations.phtml*
 // @icon           https://www.google.com/s2/favicons?sz=64&domain=neopets.com
@@ -106,19 +107,19 @@
     }
     function init() {
         const username = document.querySelector('.user a:first-child')?.innerHTML || document.querySelector('.nav-profile-dropdown-text > a')?.innerHTML || '';
-        if (username == "Log in") localStorage.setItem("NEOPET_SIDEBAR_USER", ''); // record logout
+        if (username == "Log in") localStorage.setItem("TEST_NEOPET_SIDEBAR_USER", ''); // record logout
         else {
-            const last_user = localStorage.getItem("NEOPET_SIDEBAR_USER") || '';
+            const last_user = localStorage.getItem("TEST_NEOPET_SIDEBAR_USER") || '';
             USER = username || last_user; // not all pages have the header
             if (USER) {
-                PETS = JSON.parse(localStorage.getItem("NEOPET_SIDEBAR_PETDATA")) || {};
+                PETS = JSON.parse(localStorage.getItem("TEST_NEOPET_SIDEBAR_PETDATA")) || {};
                 const numbers = ['current_hp', 'max_hp', 'level', 'strength', 'defence', 'movement'];
                 for (let petname in PETS) for (let i in numbers) PETS[petname][numbers[i]] = Number(PETS[petname][numbers[i]]);
-                DATA = { ...DATA_DEFAULTS, ...JSON.parse(localStorage.getItem("NEOPET_SIDEBAR_USERDATA_" + USER)) };
+                DATA = { ...DATA_DEFAULTS, ...JSON.parse(localStorage.getItem("TEST_NEOPET_SIDEBAR_USERDATA_" + USER)) };
                 psm_debug('USER', last_user, '>', USER);
                 if (USER != last_user) {
                     clean_pets();
-                    localStorage.setItem("NEOPET_SIDEBAR_USER", USER);
+                    localStorage.setItem("TEST_NEOPET_SIDEBAR_USER", USER);
                 }
 
                 if (window.jQuery) main();
@@ -388,6 +389,7 @@
         }
 
     }
+
     function createStatsHTML(petname, outerHTML = true) {
         if (!DATA.showStats) return '';  // if stats=false return empty
         const stats = PETS[petname];
@@ -397,16 +399,15 @@
             const a1 = hasSliderLinks ? `<a href="https://www.neopets.com/neopetpet.phtml?neopet_name=${petname}">` : '';
             const a2 = hasSliderLinks ? `</a>` : '';
             petpetTD =
-              `<td align="center" class="petpet">${a1}
-                    <b>${stats.petpet_name}</b> the<br>${stats.petpet_species}<br><br>
+              `<td align="center" class="petpet"><br>${a1}
+                    <b>${stats.petpet_name}</b> <br>
                     <img src="${stats.petpet_image}" width="80" height="80"><br><br>
                     ${a2}</td>`;
             petpetStyle = ' style="margin-top: -15px;"';
 
             if (DATA.showPetpetpet && stats.petpetpet_image) { // if showPetpetpet=true and there is a petpetpet
                 petpetpetTD =
-                  `<td align="center" class="petpetpet"><div>${a1}
-                        and its<br>${stats.petpetpet_species}<br><br>
+                  `<td align="center" class="petpetpet"><div><br>${a1}<b>${stats.petpetpet_species}</b><br>
                         <img src="${stats.petpetpet_image}" width="80" height="80"><br><br>
                     ${a2}</div></td>`;
             }
@@ -555,9 +556,7 @@
         window.dispatchEvent(new Event('resize'));
     }
     function info_HTML() {
-        const html =
-          `<div class="menu_header"> <div class="menu_close"><i class="fas fa-times"></i></div> <h1>Info</h1> <div id="info_nav"> <button name="key" class="active-section">key</button> <button name="gather">gathering</button> <button name="about">about</button> </div> </div> <div class="menu_inner"> <div class="section" id="info_key"> <p class="populate" ${CUR_SHOWN ? 'style="display: none;"' : ''}>Visit <b><a href="https://www.neopets.com/quickref.phtml">Quick Ref</a></b> to populate the Pet Sidebar Module </p> <span>header</span> <table name="header"> <tr> <td>Pets</td> <td>Link to pets quick-ref, the main collection source for the script.</td> </tr> <tr> <td><i class="fas fa-info-circle"></i></td> <td>This panel</td> </tr> <tr> <td><i class="fas fa-cog"></i></td> <td>The Settings panel</td> </tr> <tr> <td><i class="fas fa-caret-up"></i><i class="fas fa-caret-down"></i></td> <td>Show only top or all selected pets</td> </tr> </table> <span>pet navigation</span> <table name="nav"> <tr> <td><i class="fas fa-chevron-up"></i><i class="fas fa-chevron-down"></i></td> <td>Move pet up or down one.</td> </tr> <tr> <td><i class="fas fa-splotch"></i></td> <td>Make active. Directs to quick-ref. <b>Middle click</b> or <b>ctrl+click</b> to open it in a new tab if you don't want to leave the page you're on.</td> </tr> <tr> <td><i class="fas fa-hat-cowboy-side"></i></td> <td>Customize</td> </tr> <tr> <td><i class="fas fa-id-card"></i></td> <td>Pet lookup</td> </tr> <tr> <td><i class="fas fa-paw"></i></td> <td>Petpage</td> </tr> <tr> <td><i class="fas fa-pencil-alt"></i></td> <td>Edit page</td> </tr> </table> <span>reminders</span> <h2>Reminders will display an icon over a pet linking to the relevant page when it's time to perform an action. They can be enabled or disabled in the settings panel. </h2> <table name="reminders"> <tr> <td><i class="fas fa-concierge-bell"></i></td> <td>Neolodge. Appears when your pet has checked out from their stay, or is at least "hungry".</td> </tr> <tr> <td><i class="fas fa-dumbbell"></i></td> <td>Training School. Appears when your pet has completed their lesson.</td> </tr> <tr> <td><i class="fas fa-skull"></i></td> <td>Grave Danger. Appears when your petpet has returned from the catacombs.</td> </tr> </table> <span>settings</span> <table name="settings"> <tr> <td><i class="fas fa-sign-out-alt"></i></td> <td>Remove pet from sidebar. They will be added to the dropdown in Settings.</td> </tr> <tr> <td><i class="fas fa-plus"></i></td> <td>Add pet back to sidebar.</td> </tr> <tr> <td><i class="fas fa-trash-alt"></i></td> <td>Remove pet from data. If you still have them, they will be added back upon visiting quick-ref.</td> </tr> <tr> <td>Color</td> <td>Click the <b class="box">☒</b> to use your site theme's color. </td> </tr> <tr> <td>Accent Color</td> <td>Click the <b class="box">☒</b> to use a color X shades lighter than your main Color. Press the arrows to raise or lower X from the default of 30.</td> </tr> <tr> <td>Debug Mode</td> <td>Enables console logs which can be helpful in troubleshooting.</td> </tr> </table> </div> <div class="section" id="info_gather"> <span>passive data gathering</span> <p>All data for the module is gathered from the following pages when you visit them, and stored locally on your web browser.<br><br>Your settings and pet configuration is account-specific; but pet data is shared, allowing you to display pets from other accounts in your sidebar.</p> <span>all pets, all data</span> <table> <tr> <td><a href="https://www.neopets.com/quickref.phtml">Quickref</a></td> <td>Everything except exact stats numbers</td> </tr> <tr> <td><a href="https://www.neopets.com/island/training.phtml?type=status">Training</a></td> <td>Exact stats numbers, training timer</td> </tr> <tr> <td><a href="https://www.neopets.com/dome/neopets.phtml">Battledome</a></td> <td>Exact stats numbers</td> </tr> </table> <span>permanent changes</span> <table> <tr> <td>End Training</td> <td>Affected stats numbers</td> </tr> <tr> <td>Faerie/Kitchen Quests</td> <td>Affected stats numbers</td> </tr> <tr> <td>Coincidence</td> <td>Affected stats numbers</td> </tr> <tr> <td>Lab Ray</td> <td>Affected attributes and stats numbers</td> </tr> <tr> <td>Petpet Lab Ray</td> <td>Affected petpet info</td> </tr> <tr> <td>Petpet Play</td> <td>Petpet and petpetpet info</td> </tr> <tr> <td>Coltzan</td> <td>Affected stats numbers, current HP</td> </tr> </table> <span>wheels</span> <table> <tr> <td>Excitement</td> <td>Current HP, illness</td> </tr> <tr> <td>Extravagance</td> <td>Affected stats numbers</td> </tr> <tr> <td>Knowledge</td> <td>Current HP</td> </tr> <tr> <td>Misfortune</td> <td>Illness</td> </tr> <tr> <td>Mediocrity</td> <td>Current HP</td> </tr> <tr> <td>Monotony</td> <td>Current HP</td> </tr> </table> <span>other temporary changes</span> <table> <tr> <td>Grave Danger</td> <td>Grave Danger timer</td> </tr> <tr> <td>End of Battle</td> <td>Current HP</td> </tr> <tr> <td>Healing Springs</td> <td>Current HP</td> </tr> <tr> <td>Neolodge</td> <td>Neolodge timer</td> </tr> <tr> <td>Snowager</td> <td>Current HP</td> </tr> <tr> <td>Garaptiku</td> <td>Current HP</td> </tr> <tr> <td>Food / Soup Kitchen</td> <td>Hunger</td> </tr> <tr> <td>Certain Items</td> <td>Current HP, affected attributes</td> </tr> </table> <h3 style="margin-top: -30px;">* Most illness and intelligence changes are not tracked outside of quick ref, and I don't bother with obscure things.</h3> </div> <div class="section" id="info_about"> <span>Pet Sidebar Module version ${VERSION}</span> <h3><a href="https://github.com/friendly-trenchcoat/Pet-Sidebar-Module">https://github.com/friendly-trenchcoat/Pet-Sidebar-Module</a> </h3> <p>This script is written and tested primarily in Chrome. Listed browser support is more or less theoretical. </p> <table> <tbody> <tr> <th>Chrome</th> <th>Firefox</th> <th>Safari</th> <th>Opera</th> <th>Edge</th> <th>IE</th> </tr> <tr> <td>4.0+</td> <td>3.6+</td> <td>4.0+</td> <td>11.5+</td> <td>dunno, it works</td> <td>lol no</td> </tr> </tbody> </table><br><span>Questions, concerns, bugs, requests?</span> <p>If it don't work, throw me a line. <font style="font-size: 8;">(Ideally with a screenshot and console output.)</font><br><br>Most issues can be resolved by clearing your pet data in Settings, and/or checking the script for updates.<br> Find me on reddit or github as <b>friendly-trenchcoat</b> <i class="fas fa-user-secret fa-2x"></i> <br> Your friendly neighborhood trenchcoat. </p> </div> </div>`;
-        return html;
+        return `<div class="menu_header"> <div class="menu_close"><i class="fas fa-times"></i></div> <h1>Info</h1> <div id="info_nav"> <button name="key" class="active-section">key</button> <button name="gather">gathering</button> <button name="about">about</button> </div> </div> <div class="menu_inner"> <div class="section" id="info_key"> <p class="populate" ${CUR_SHOWN ? 'style="display: none;"' : ''}>Visit <b><a href="https://www.neopets.com/quickref.phtml">Quick Ref</a></b> to populate the Pet Sidebar Module </p> <span>header</span> <table name="header"> <tr> <td>Pets</td> <td>Link to pets quick-ref, the main collection source for the script.</td> </tr> <tr> <td><i class="fas fa-info-circle"></i></td> <td>This panel</td> </tr> <tr> <td><i class="fas fa-cog"></i></td> <td>The Settings panel</td> </tr> <tr> <td><i class="fas fa-caret-up"></i><i class="fas fa-caret-down"></i></td> <td>Show only top or all selected pets</td> </tr> </table> <span>pet navigation</span> <table name="nav"> <tr> <td><i class="fas fa-chevron-up"></i><i class="fas fa-chevron-down"></i></td> <td>Move pet up or down one.</td> </tr> <tr> <td><i class="fas fa-splotch"></i></td> <td>Make active. Directs to quick-ref. <b>Middle click</b> or <b>ctrl+click</b> to open it in a new tab if you don't want to leave the page you're on.</td> </tr> <tr> <td><i class="fas fa-hat-cowboy-side"></i></td> <td>Customize</td> </tr> <tr> <td><i class="fas fa-id-card"></i></td> <td>Pet lookup</td> </tr> <tr> <td><i class="fas fa-paw"></i></td> <td>Petpage</td> </tr> <tr> <td><i class="fas fa-pencil-alt"></i></td> <td>Edit page</td> </tr> </table> <span>reminders</span> <h2>Reminders will display an icon over a pet linking to the relevant page when it's time to perform an action. They can be enabled or disabled in the settings panel. </h2> <table name="reminders"> <tr> <td><i class="fas fa-concierge-bell"></i></td> <td>Neolodge. Appears when your pet has checked out from their stay, or is at least "hungry".</td> </tr> <tr> <td><i class="fas fa-dumbbell"></i></td> <td>Training School. Appears when your pet has completed their lesson.</td> </tr> <tr> <td><i class="fas fa-skull"></i></td> <td>Grave Danger. Appears when your petpet has returned from the catacombs.</td> </tr> </table> <span>settings</span> <table name="settings"> <tr> <td><i class="fas fa-sign-out-alt"></i></td> <td>Remove pet from sidebar. They will be added to the dropdown in Settings.</td> </tr> <tr> <td><i class="fas fa-plus"></i></td> <td>Add pet back to sidebar.</td> </tr> <tr> <td><i class="fas fa-trash-alt"></i></td> <td>Remove pet from data. If you still have them, they will be added back upon visiting quick-ref.</td> </tr> <tr> <td>Color</td> <td>Click the <b class="box">☒</b> to use your site theme's color. </td> </tr> <tr> <td>Accent Color</td> <td>Click the <b class="box">☒</b> to use a color X shades lighter than your main Color. Press the arrows to raise or lower X from the default of 30.</td> </tr> <tr> <td>Debug Mode</td> <td>Enables console logs which can be helpful in troubleshooting.</td> </tr> </table> </div> <div class="section" id="info_gather"> <span>passive data gathering</span> <p>All data for the module is gathered from the following pages when you visit them, and stored locally on your web browser.<br><br>Your settings and pet configuration is account-specific; but pet data is shared, allowing you to display pets from other accounts in your sidebar.</p> <span>all pets, all data</span> <table> <tr> <td><a href="https://www.neopets.com/quickref.phtml">Quickref</a></td> <td>Everything except exact stats numbers</td> </tr> <tr> <td><a href="https://www.neopets.com/island/training.phtml?type=status">Training</a></td> <td>Exact stats numbers, training timer</td> </tr> <tr> <td><a href="https://www.neopets.com/dome/neopets.phtml">Battledome</a></td> <td>Exact stats numbers</td> </tr> </table> <span>permanent changes</span> <table> <tr> <td>End Training</td> <td>Affected stats numbers</td> </tr> <tr> <td>Faerie/Kitchen Quests</td> <td>Affected stats numbers</td> </tr> <tr> <td>Coincidence</td> <td>Affected stats numbers</td> </tr> <tr> <td>Lab Ray</td> <td>Affected attributes and stats numbers</td> </tr> <tr> <td>Petpet Lab Ray</td> <td>Affected petpet info</td> </tr> <tr> <td>Petpet Play</td> <td>Petpet and petpetpet info</td> </tr> <tr> <td>Coltzan</td> <td>Affected stats numbers, current HP</td> </tr> </table> <span>wheels</span> <table> <tr> <td>Excitement</td> <td>Current HP, illness</td> </tr> <tr> <td>Extravagance</td> <td>Affected stats numbers</td> </tr> <tr> <td>Knowledge</td> <td>Current HP</td> </tr> <tr> <td>Misfortune</td> <td>Illness</td> </tr> <tr> <td>Mediocrity</td> <td>Current HP</td> </tr> <tr> <td>Monotony</td> <td>Current HP</td> </tr> </table> <span>other temporary changes</span> <table> <tr> <td>Grave Danger</td> <td>Grave Danger timer</td> </tr> <tr> <td>End of Battle</td> <td>Current HP</td> </tr> <tr> <td>Healing Springs</td> <td>Current HP</td> </tr> <tr> <td>Neolodge</td> <td>Neolodge timer</td> </tr> <tr> <td>Snowager</td> <td>Current HP</td> </tr> <tr> <td>Garaptiku</td> <td>Current HP</td> </tr> <tr> <td>Food / Soup Kitchen</td> <td>Hunger</td> </tr> <tr> <td>Certain Items</td> <td>Current HP, affected attributes</td> </tr> </table> <h3 style="margin-top: -30px;">* Most illness and intelligence changes are not tracked outside of quick ref, and I don't bother with obscure things.</h3> </div> <div class="section" id="info_about"> <span>Pet Sidebar Module version ${VERSION}</span> <h3><a href="https://github.com/friendly-trenchcoat/Pet-Sidebar-Module">https://github.com/friendly-trenchcoat/Pet-Sidebar-Module</a> </h3> <p>This script is written and tested primarily in Chrome. Listed browser support is more or less theoretical. </p> <table> <tbody> <tr> <th>Chrome</th> <th>Firefox</th> <th>Safari</th> <th>Opera</th> <th>Edge</th> <th>IE</th> </tr> <tr> <td>4.0+</td> <td>3.6+</td> <td>4.0+</td> <td>11.5+</td> <td>dunno, it works</td> <td>lol no</td> </tr> </tbody> </table><br><span>Questions, concerns, bugs, requests?</span> <p>If it don't work, throw me a line. <font style="font-size: 8;">(Ideally with a screenshot and console output.)</font><br><br>Most issues can be resolved by clearing your pet data in Settings, and/or checking the script for updates.<br> Find me on reddit or github as <b>friendly-trenchcoat</b> <i class="fas fa-user-secret fa-2x"></i> <br> Your friendly neighborhood trenchcoat. </p> </div> </div>`;
     }
     function settings_HTML() {
         let removed = '';
@@ -576,7 +575,7 @@
             <table name="reminders"> <tr> <td> <table> <tr> <td> <div>neolodge reminder</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="neolodge"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>training reminder</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="training"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>grave danger reminder</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="gravedanger"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>show remaining time in slider</div> </td> <td> <select id="sliderReminders"> <option value="0">No</option> <option value="1">Show Active</option> <option value="2">Show All</option> </select> </td> </tr> </table> </td> </tr> </table>
 
             <table name="stats"> <tr> <td> <table> <tr> <td> <div>show pet name</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showName" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show pet gender</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showGender" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show petpet in slider</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showPetpet" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show petpetpet in slider</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showPetpetpet" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>HP display mode</div> </td> <td> <select id="hp_mode"> <option value="0">#</option> <option value="1">#/#</option> <option value="2" style="color: green;">#/# (color)</option> </select> </td> </tr> <tr> <td> <div>BD stats display mode</div> </td> <td> <select id="bd_mode"> <option value="0">#</option> <option value="1">str (#)</option> <option value="2">neo default</option> <option value="3">str</option> </select> </td> </tr> <tr> <td> <div>interactable slider</div> <h2>stats slider will not disappear on hover, and will include links to books read and petpet interraction</h2> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="interactableSlider" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> </tr> </table>
-            <table name="misc"> <tr> <td> <table> <tr> <td> <div>NP links to inventory</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="npLinkInv" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>secondary link to bank</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="npLinkBank" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>NC links to mall</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="ncLinkMall" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>compact mode</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="compact"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>border width</div> </td> <td> <input class="slider" type="range" name="border_width" min="0" max="6"> </td> </tr> 
+            <table name="misc"> <tr> <td> <table> <tr> <td> <div>NP links to inventory</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="npLinkInv" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>secondary link to bank</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="npLinkBank" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>NC links to mall</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="ncLinkMall" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>compact mode</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="compact"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>border width</div> </td> <td> <input class="slider" type="range" name="border_width" min="0" max="6"> </td> </tr>
             <tr> <td> <div>gap width</div> </td> <td> <input class="slider" type="range" name="gap_width" min="0" max="20" step="2"> </td> </tr> </table> </td> </tr> </table>
             </div>
             </div> <div class="section"> <table id="settings_footer"> <tr>
@@ -615,59 +614,109 @@
         document.body.appendChild(CSS);
     }
 
+    // Sidebar module creates a ton of whitespace. Remove it:
+    function removeQuickRefWhitespace() {
+        const newStyle = document.createElement("style");
+        newStyle.type = "text/css";
+        newStyle.innerHTML = `
+            .contentModule {
+    	        height: auto !important;
+    	        border: 2px solid #E4E4E4;
+            }
+        `;
+        const contents = document.getElementsByClassName("contentModule");
+        document.head.appendChild(newStyle);
+    };
+
     // GATHERER FUNCTIONS
     function QuickRef() {
         psm_debug('QuickRef');
         // All data except exact stat numbers
-        $('.contentModuleTable tbody').each(function (k, v) {
-            if (k % 2 === 0) { // even indexed elements are the relevant ones
-                const names = $(v).find('th').first().text();
-                const namesMatch = names.match(new RegExp(/(.+) with (.+) the (.+) and its (.+)|(.+) with (.+) the (.+)|(.+)/)); // allow for presence/absence of petpet/petpetpet
-                //if (namesMatch) psm_debug(namesMatch);
-                const petpet = [namesMatch[2] || namesMatch[6], namesMatch[3] || namesMatch[7], namesMatch[4] || null];
-                const petname = namesMatch[1] || namesMatch[5] || namesMatch[8];
-                if (!(petname in PETS)) { // if pet isn't recorded, add it to shown and pets
-                    DATA.shown.push(petname);
-                    PETS[petname] = { isUncertain: false };
-                }
-                else if (!(PETS[petname].species.length)) { // add pets with only bd stats to shown
-                    DATA.shown.push(petname);
-                }
-                const stats = PETS[petname];
+        $('.qr-card').each(function (k, v) {
+            const petname = $(v).find('.qr-card-name').text();
+            const petpet = getPetpet(v);
 
-                const $lines = $(v).find('.pet_stats td');
-                const health = $lines.eq(5).text().match(new RegExp(/(\d+) \/ (\d+)/));
-                const image = $(v).find('.pet_image').attr('style').split('/');
-                //if (health) psm_debug(health);
-                stats.owner = USER;
-                stats.id = image[4] || 0;
-                stats.expression = image[5] || 1;
-                stats.species = $lines.eq(0).text();
-                stats.color = $lines.eq(1).text();
-                stats.gender = $lines.eq(2).text();
-                stats.age = $lines.eq(3).text();
-                stats.level = Number($lines.eq(4).text());
-                stats.current_hp = Number(health[1]);
-                stats.max_hp = Number(health[2]);
-                stats.mood = $lines.eq(6).text();
-                stats.hunger = $lines.eq(7).text();
-                stats.intelligence = $lines.eq(11).text().replace('E G', 'E<br>G');
-                stats.petpet_name = petpet[0];
-                stats.petpet_species = petpet[1];
-                stats.petpet_image = $lines.eq(12).find('img').eq(0).attr('src');
-                stats.petpetpet_species = petpet[2];
-                stats.petpetpet_image = $lines.eq(12).find('img').eq(1).attr('src');
-                stats.isUC = $(v).find('.pet_notices:contains(converted)').length ? true : false;
-                stats.neolodge = get_checkout(v);
-                //psm_debug(stats);
-
-                PETS[petname] = stats;
-                setStrength($lines.eq(8).text(), petname);
-                setDefence($lines.eq(9).text(), petname);
-                setMovement($lines.eq(10).text(), petname);
+            if (!(petname in PETS)) { // if pet isn't recorded, add it to shown and pets
+                DATA.shown.push(petname);
+                PETS[petname] = { isUncertain: false };
             }
+            else if (!(PETS[petname].species.length)) { // add pets with only bd stats to shown
+                DATA.shown.push(petname);
+            };
+            const stats = PETS[petname];
+            const $statStrip = $(v).find('.qr-stat-strip');
+            const statLines = getStats(v);
+
+            const health = $statStrip.find('.qr-stat-health span b').text().split(" / ");
+            const image = $(v).find('.qr-pet-image').attr('style').split('/');
+            //if (health) psm_debug(health);
+            stats.owner = USER;
+            stats.id = image[4] || 0;
+            stats.expression = image[5] || 1;
+            stats.species = statLines[0] || "#SPECIES";
+            stats.color = statLines[2] || "#COLOR";
+            stats.gender = statLines[4] || "#GENDER";
+            stats.age = statLines[6] + " days" || "#AGE";
+
+            stats.level = Number($statStrip.find('.qr-stat-level span').text());
+            stats.current_hp = Number(health[0]);
+            stats.max_hp = Number(health[1]);
+            stats.mood = $statStrip.find('.qr-stat-mood span').text();
+            stats.hunger = $statStrip.find('.qr-stat-hunger span').text();
+            stats.intelligence = statLines[7] || "#INT";
+
+            stats.petpet_name = petpet?.petpetName;
+            stats.petpet_species = petpet?.petpetSpecies;
+            stats.petpet_image = petpet?.petpetImage;
+            stats.petpetpet_species = petpet?.p3Species;
+            stats.petpetpet_image = petpet?.p3Image;
+            stats.isUC = $(v).find('.pet_notices:contains(converted)').length ? true : false;
+            stats.neolodge = get_checkout(v);
+            //psm_debug(stats);
+
+            PETS[petname] = stats;
+            setStrength(statLines[1], petname);
+            setDefence(statLines[3], petname);
+            setMovement(statLines[5], petname);
         });
-    }
+        removeQuickRefWhitespace();
+    };
+
+    function getPetpet(card) {
+        const petpet = {
+            petpetName: "",
+            petpetImage: "",
+            p3Species: "",
+            p3Image: ""
+        };
+
+        $(card).find('.qr-petpet-info > div').each(function (k, v) {
+            const label = $(v).children('.qr-stats-label').text().trim();
+            const value = $(v).contents().filter((_, node) => node.nodeType === 3).text().trim();
+            if (label === "Petpet:") {
+                petpet.petpetName = value;
+            } else if (label === "Petpetpet:") {
+                petpet.p3Species = value;
+            };
+        });
+
+        const petpetImages = $(card).find('.qr-petpet-img');
+        if (petpetImages.length === 1) {
+            petpet.petpetImage = petpetImages[0].src;
+        } else if (petpetImages.length === 2) {
+            petpet.petpetImage = petpetImages[0].src;
+            petpet.p3Image = petpetImages[1].src;
+        };
+
+        return petpet;
+    };
+
+    function getStats(card) {
+        const $grid = $(card).find('.qr-stats-grid b');
+        const stats = $grid.map((_, val) => $(val).text()).get();
+        return stats;
+    };
+
     function get_checkout(v) {
         const notice = $(v).find('.pet_notices:contains(Neolodge)').text() || false;
         if (!notice) return -1; // Not currently checked in
@@ -1591,11 +1640,11 @@
     function set_items(data = true, pets = true, module = false, stats = false, nav = false, glam = false) {
         if (data) {
             // psm_debug('Storing DATA');
-            localStorage.setItem("NEOPET_SIDEBAR_USERDATA_" + USER, JSON.stringify(DATA));
+            localStorage.setItem("TEST_NEOPET_SIDEBAR_USERDATA_" + USER, JSON.stringify(DATA));
         }
         if (pets) {
             // psm_debug('Storing PETS');
-            localStorage.setItem("NEOPET_SIDEBAR_PETDATA", JSON.stringify(PETS));
+            localStorage.setItem("TEST_NEOPET_SIDEBAR_PETDATA", JSON.stringify(PETS));
         }
         if (module) buildModule();
         if (stats) renderStats();
@@ -1634,7 +1683,7 @@
         set_items(true, false);
     }
     function clear_pets() {
-        localStorage.removeItem("NEOPET_SIDEBAR_PETDATA");
+        localStorage.removeItem("TEST_NEOPET_SIDEBAR_PETDATA");
         PETS = {};
         DATA.shown = [];
         DATA.hidden = [];
