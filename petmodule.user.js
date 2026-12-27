@@ -1,8 +1,9 @@
 // ==UserScript==
-// @name           Neopets - Pets Sidebar Module
-// @namespace      https://github.com/friendly-trenchcoat
-// @version        2.0.6.1
-// @description    Customizable module displaying any number of pets for any number of accounts. Each pet has a navbar and stats info in menus which slide out on hover.
+// @name           Neopets - Pets Sidebar Module (2026)
+// @namespace      https://github.com/amuletcoin/Tweaked-Pet-Sidebar-Module
+// @downloadURL    https://github.com/amuletcoin/Tweaked-Pet-Sidebar-Module/blob/master/petmodule.user.js
+// @version        2.0.6.2
+// @description    Customizable module displaying any number of pets for any number of accounts. Each pet has a navbar and stats info in menus which slide out on hover. UPDATED 2026 for new quickref by amuletcoin.
 // @author         friendly-trenchcoat
 // @match          https://www.neopets.com/*
 // @exclude        https://*.neopets.com/index.phtml
