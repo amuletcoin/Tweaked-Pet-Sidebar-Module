@@ -11,7 +11,6 @@
 // @exclude        https://*.neopets.com/gallery/*
 // @exclude        https://*.neopets.com/~*
 // @exclude        https://www.neopets.com/donations.phtml*
-// @exclude        https://www.neopets.com/petlookup.phtml*
 // @icon           https://www.google.com/s2/favicons?sz=64&domain=neopets.com
 // @grant          none
 // ==/UserScript==
@@ -80,6 +79,7 @@
         showGender: false,
         showPetpet: true,
         showPetpetpet: true,
+        showBirthday: false,
         hp_mode: 2,      // 0: max only | 1: current / max   | 2:  plus color
         bd_mode: 0,      // 0: num only | 1: 'str (num)' all | 2: 'str (num)' high | 3: str only
         interactableSlider: true,
@@ -183,6 +183,15 @@
         else if (document.URL.indexOf("/bank") != -1) Bank();
         else if (document.URL.indexOf("/questlog") != -1) QuestLog();
         else if (document.URL.indexOf("/shops/wizard.phtml") != -1) $(document).ajaxSuccess(ShopWizard);
+
+        // birthday calculation
+        else if (DATA.showBirthday && document.URL.indexOf('/petlookup.phtml?pet=') != -1) {
+            const petName = document.URL.split("?pet=")[1];
+            if (petName in PETS) {
+                const calc = calculatePetBirthday();
+                PETS[petName].birthday = calc.bday + " (Y" + calc.neoYr + ")";
+            }
+        }
 
         // default
         else if ($(".sidebar")[0]) Sidebar();
@@ -380,6 +389,29 @@
         return colorTable[color] ?? "#000000";
     };
 
+    function getAgeInHours() {
+        const bodyText = document.body.textContent;
+        const regex = new RegExp("\\d{0,3},{0,1}\\d{1,3} hours\\)");
+
+        let matches;
+        while ((matches = regex.exec(bodyText)) !== null) {
+            const hrAge = matches[0];
+            return hrAge.replace(/[^0-9]/g, "");
+        };
+    };
+
+    function calculatePetBirthday() {
+        const hrAge = getAgeInHours();
+        if (!hrAge) { return; };
+
+        const msAge = hrAge * 3600 * 1000;
+        const bdate = new Date(new Date().getTime() - msAge);
+        //const bdate = new Date(bdTimestamp);
+        const neoYear = bdate.toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' } ).slice(-4) - 1998;
+        const formattedBdate = bdate.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', day: "numeric", month: "long" });
+        return {"bday": formattedBdate, "neoYr": neoYear};
+    };
+
     // BUILDER FUNCTIONS
     function buildModule() {
         // psm_debug('Build module');
@@ -526,15 +558,15 @@
             const a1 = hasSliderLinks ? `<a href="https://www.neopets.com/neopetpet.phtml?neopet_name=${petname}">` : '';
             const a2 = hasSliderLinks ? `</a>` : '';
             petpetTD =
-              `<td align="center" class="petpet"><br>${a1}
+              `<td align="center" class="petpet" style="vertical-align: top;">${a1}
                     <b>${stats.petpet_name}</b> <br>
                     <img src="${stats.petpet_image}" width="80" height="80"><br><br>
                     ${a2}</td>`;
-            petpetStyle = ' style="margin-top: -15px;"';
+            //petpetStyle = ' style="margin-top: -15px;"';
 
             if (DATA.showPetpetpet && stats.petpetpet_image) { // if showPetpetpet=true and there is a petpetpet
                 petpetpetTD =
-                  `<td align="center" class="petpetpet"><div><br>${a1}<b>${stats.petpetpet_species}</b><br>
+                  `<td align="center" class="petpetpet" style="vertical-align: top;"><div>${a1}<b>${stats.petpetpet_species}</b><br>
                         <img src="${stats.petpetpet_image}" width="80" height="80"><br><br>
                     ${a2}</div></td>`;
             }
@@ -556,8 +588,8 @@
         }</div>` : ''}
                     </div>
                     <table cellpadding="1" cellspacing="0" border="0"><tr>
-                        <td vertical-align="top"><table cellpadding="1" cellspacing="0" border="0">
-                            <tr>
+                        <td style="vertical-align: top"><table cellpadding="1" cellspacing="0" border="0">
+                            <tr><br>
                                 <td align="right">Species:</td>
                                 <td align="left"><b>${stats.species}</b></td>
                             </tr>
@@ -581,9 +613,14 @@
                                 <td align="right">Age:</td>
                                 <td align="left"><b>${stats.age}</b></td>
                             </tr>
+                            ${DATA.showBirthday ? `<tr>
+                                <td align="right">Birthday:</td>
+                                <td align="left"><b>${stats.birthday ? stats.birthday : `<a href="https://www.neopets.com/petlookup.phtml?pet=${petname}">visit lookup</a>`}</b></td>
+                            </tr>` : ''}
+
                         </table></td>
-                        <td><table cellpadding="1" cellspacing="0" border="0">
-                            <tr>
+                        <td style="vertical-align: top; padding-left: 5px;"><table cellpadding="1" cellspacing="0" border="0">
+                            <tr><br>
                                 <td align="right">Level:</td>
                                 <td align="left"><b>${stats.level}</b></td>
                             </tr>
@@ -701,7 +738,7 @@
             <table name="general" class="tab-active"> <tr> <td> <table> <tr> <td> <div>navigation menu</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showNav" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>pet stats slider</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showStats" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>keep active pet at top</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="stickyActive" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>display true expression</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="trueExpression" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>jumbo sidebar</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="jumbo"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>always use beta theme bg</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="betaBG"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>all accounts</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="allAccts" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>debug mode</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="debug"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> </tr> </table>
             <table name="reminders"> <tr> <td> <table> <tr> <td> <div>neolodge reminder</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="neolodge"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>training reminder</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="training"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>grave danger reminder</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="gravedanger"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>show remaining time in slider</div> </td> <td> <select id="sliderReminders"> <option value="0">No</option> <option value="1">Show Active</option> <option value="2">Show All</option> </select> </td> </tr> </table> </td> </tr> </table>
 
-            <table name="stats"> <tr> <td> <table> <tr> <td> <div>show pet name</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showName" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show pet gender</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showGender" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show petpet in slider</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showPetpet" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show petpetpet in slider</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showPetpetpet" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>HP display mode</div> </td> <td> <select id="hp_mode"> <option value="0">#</option> <option value="1">#/#</option> <option value="2" style="color: green;">#/# (color)</option> </select> </td> </tr> <tr> <td> <div>BD stats display mode</div> </td> <td> <select id="bd_mode"> <option value="0">#</option> <option value="1">str (#)</option> <option value="2">neo default</option> <option value="3">str</option> </select> </td> </tr> <tr> <td> <div>interactable slider</div> <h2>stats slider will not disappear on hover, and will include links to books read and petpet interraction</h2> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="interactableSlider" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> </tr> </table>
+            <table name="stats"> <tr> <td> <table> <tr> <td> <div>show pet name</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showName" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show pet gender</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showGender" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show pet birthday</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showBirthday" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show petpet in slider</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showPetpet" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>show petpetpet in slider</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="showPetpetpet" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>HP display mode</div> </td> <td> <select id="hp_mode"> <option value="0">#</option> <option value="1">#/#</option> <option value="2" style="color: green;">#/# (color)</option> </select> </td> </tr> <tr> <td> <div>BD stats display mode</div> </td> <td> <select id="bd_mode"> <option value="0">#</option> <option value="1">str (#)</option> <option value="2">neo default</option> <option value="3">str</option> </select> </td> </tr> <tr> <td> <div>interactable slider</div> <h2>stats slider will not disappear on hover, and will include links to books read and petpet interraction</h2> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="interactableSlider" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> </tr> </table>
             <table name="misc"> <tr> <td> <table> <tr> <td> <div>NP links to inventory</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="npLinkInv" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>secondary link to bank</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="npLinkBank" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>NC links to mall</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="ncLinkMall" /> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> </table> </td> <td> <table> <tr> <td> <div>compact mode</div> </td> <td> <div class="pretty p-switch p-fill"><input type="checkbox" name="compact"> <div class="state p-success"><label> ‏‏‎ </label></div> </div> </td> </tr> <tr> <td> <div>border width</div> </td> <td> <input class="slider" type="range" name="border_width" min="0" max="6"> </td> </tr>
             <tr> <td> <div>gap width</div> </td> <td> <input class="slider" type="range" name="gap_width" min="0" max="20" step="2"> </td> </tr> </table> </td> </tr> </table>
             </div>
